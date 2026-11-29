@@ -1,13 +1,8 @@
-// Zerie 67 — minimal sensor and LED dashboard.
-// Supabase credentials and schema will be connected after project access is available.
-const SUPABASE_URL = "https://tqqtvxeiceqonsmaakup.supabase.co";
+// Zerie 67 — DEMO MODE.
+// These are example values for checking the dashboard layout and LED switch.
+// They are NOT readings from the ESP32 and the switch does NOT control a physical LED.
 const $ = id => document.getElementById(id);
 
-function setConnection(online, message) {
-  const el = $("connection");
-  el.classList.toggle("online", online);
-  $("connection-label").textContent = message;
-}
 function showToast(message) {
   const el = $("toast");
   el.textContent = message;
@@ -16,14 +11,38 @@ function showToast(message) {
   showToast.timer = window.setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-// Do not display invented/demo values. Keep sensor fields blank until real data is received.
-setConnection(false, "SUPABASE NOT CONNECTED");
-$("last-updated").textContent = "WAITING FOR SENSOR DATA";
-$("led-toggle").addEventListener("click", () => {
-  showToast("LED controller is not connected yet.");
+// Clearly identify all sample values as demo data.
+$("connection").classList.add("online");
+$("connection-label").textContent = "DEMO MODE";
+$("temperature").textContent = "27.5";
+$("humidity").textContent = "48.8";
+$("temperature-status").textContent = "Demo reading · not live";
+$("humidity-status").textContent = "Demo reading · not live";
+$("last-updated").textContent = "DEMO DATA ONLY";
+
+let ledOn = false;
+const ledButton = $("led-toggle");
+ledButton.disabled = false;
+
+function renderLed() {
+  ledButton.classList.toggle("on", ledOn);
+  ledButton.setAttribute("aria-pressed", String(ledOn));
+  ledButton.querySelector("b").textContent = ledOn ? "ON" : "OFF";
+  $("bulb-wrap").classList.toggle("on", ledOn);
+  $("led-title").textContent = ledOn ? "Light is on" : "Light is off";
+  $("led-description").textContent = ledOn
+    ? "Demo switch only — physical LED is not connected."
+    : "Demo switch only — physical LED is not connected.";
+  $("led-indicator").classList.toggle("active", ledOn);
+  $("led-state").textContent = ledOn ? "ON · DEMO" : "OFF · DEMO";
+}
+
+ledButton.addEventListener("click", () => {
+  ledOn = !ledOn;
+  renderLed();
+  showToast(ledOn
+    ? "Demo LED switched ON. Physical LED is not affected."
+    : "Demo LED switched OFF. Physical LED is not affected.");
 });
 
-// A connection check makes an unavailable backend explicit rather than silently showing fake data.
-fetch(SUPABASE_URL + "/rest/v1/", { method: "GET" })
-  .then(() => setConnection(true, "SUPABASE REACHABLE"))
-  .catch(() => setConnection(false, "SUPABASE NOT CONNECTED"));
+renderLed();
