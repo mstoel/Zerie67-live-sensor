@@ -36,6 +36,7 @@ function renderLed() {
   const colour = String(ledState.color || "OFF").toUpperCase();
   const toggle = $("led-toggle");
   toggle.disabled = busy;
+  toggle.style.opacity = busy ? "0.55" : "1";
   toggle.classList.toggle("on", on);
   toggle.setAttribute("aria-pressed", String(on));
   toggle.querySelector("b").textContent = on ? "ON" : "OFF";
@@ -47,7 +48,11 @@ function renderLed() {
   $("led-state").textContent = on ? `ON · ${colour}` : "OFF";
   for (const c of ["red", "green", "blue"]) {
     const b = $(c + "-button");
-    if (b) b.style.outline = colour === c.toUpperCase() ? "2px solid currentColor" : "none";
+    if (b) {
+      b.style.outline = colour === c.toUpperCase() ? "2px solid currentColor" : "none";
+      b.disabled = busy;
+      b.style.opacity = busy ? "0.55" : "1";
+    }
   }
 }
 async function loadSensor() {
